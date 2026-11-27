@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — BeforeAfter Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">BA</span>
+        <span>Admin Panel</span>
+      </a>
+      <div class="nav-links">
+        <a href="/" class="nav-link" target="_blank" rel="noopener">View Public Site &#8599;</a>
+        <button type="button" id="logoutBtn" class="btn btn-sm hidden">Log Out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login View -->
+  <main id="loginView" class="login-shell">
+    <div class="card login-card">
+      <div style="margin-bottom: 1.4rem;">
+        <div class="eyebrow" style="margin-bottom: 0.7rem;">Protected Access</div>
+        <h1 style="margin: 0 0 0.35rem; font-size: 1.6rem;">Admin Sign In</h1>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
+          Sign in to edit slides 1&ndash;5, Before &amp; After images, compression, scaling, and prompts.
+        </p>
+      </div>
+
+      <div id="loginError" class="alert alert-error hidden" role="alert"></div>
+
+      <form id="loginForm" class="list-stack">
+        <div class="field-group">
+          <label class="field-label" for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" class="input" autocomplete="username" required>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="loginPassword">Password</label>
+          <div style="display: flex; gap: 0.45rem;">
+            <input type="password" id="loginPassword" class="input" autocomplete="current-password" required>
+            <button type="button" id="togglePwdBtn" class="btn btn-sm" aria-label="Show password">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="margin-top: 0.4rem;">
+          Sign In to Admin Panel
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Authenticated Admin View -->
+  <main id="dashboardView" class="admin-shell hidden">
+    <div class="container">
+      <div class="admin-header-bar">
+        <div>
+          <h1 style="margin: 0 0 0.2rem; font-size: 1.7rem;">Studio Management</h1>
+          <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
+            Signed in as <strong id="signedInUser" style="color: var(--text);">admin</strong>
+          </p>
+        </div>
+        <div id="globalToast" class="alert hidden" style="margin: 0;"></div>
+      </div>
+
+      <div id="defaultCredsBanner" class="alert alert-warning hidden">
+        Temporary credentials are currently active. Open the <strong>Site &amp; Account</strong> tab to set your final username and password.
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="showcases">Slides (1&ndash;5) &amp; Prompts</button>
+        <button type="button" class="tab-btn" data-tab="settings">Site &amp; Account</button>
+      </div>
+
+      <!-- TAB 1: SLIDES 1..5 + COMPRESSION & SCALING STUDIO + PROMPT EDITOR -->
+      <section id="tab-showcases" class="tab-panel">
+        <div class="card admin-panel-card" style="margin-bottom: 1.5rem;">
+          <div class="showcase-top">
+            <div>
+              <h2 id="editorHeading" style="margin: 0 0 0.25rem; font-size: 1.3rem;">Edit Slide 1</h2>
+              <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+                Select slide 1&ndash;5 below to edit its top title, compressed Before &amp; After images, prompt name, and prompt text.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <button type="button" id="newSlideBtn" class="btn btn-sm">+ Add New Slide</button>
+              <button type="button" id="cancelEditBtn" class="btn btn-sm hidden">Back to Slide 1</button>
+            </div>
+          </div>
+
+          <!-- Circular Slide Selector 1..5 -->
+          <div class="slide-circle-bar" id="adminSlideCircles" style="justify-content: flex-start; margin-bottom: 1.25rem;"></div>
+
+          <div id="showcaseFormError" class="alert alert-error hidden"></div>
+
+          <form id="showcaseEditorForm" class="list-stack">
+            <div class="form-grid">
+              <div class="field-group">
+                <label class="field-label" for="scTitle">Top Slide Title (Editable) <span class="req-star">*</span></label>
+                <input type="text" id="scTitle" class="input" placeholder="e.g., Exterior Facade Restoration" required>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="scPublished">Visibility</label>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="scPublished" checked>
+                  <span>Published on public website</span>
+                </label>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="scBeforeLabel">Before Label</label>
+                <input type="text" id="scBeforeLabel" class="input" value="Before">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="scAfterLabel">After Label</label>
+                <input type="text" id="scAfterLabel" class="input" value="After">
+              </div>
+              <div class="field-group full">
+                <label class="field-label" for="scDesc">Slide Subtitle / Description (Optional)</label>
+                <textarea id="scDesc" class="input" style="min-height: 68px;" placeholder="Optional description shown below the slide title..."></textarea>
+              </div>
+            </div>
+
+            <!-- Prompt Name & Prompt Text Box -->
+            <div class="card" style="padding: 1.15rem; background: var(--bg-surface); border-radius: var(--radius-md); box-shadow: none;">
+              <strong style="display: block; font-size: 1rem; margin-bottom: 0.85rem;">Prompt Box Settings (Shown Below Images)</strong>
+              <div class="list-stack">
+                <div class="field-group">
+                  <label class="field-label" for="scPromptName">Prompt Name (Editable)</label>
+                  <input type="text" id="scPromptName" class="input" placeholder="e.g., Golden Hour Lighting Prompt">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="scPromptText">Prompt Text (Visitors copy this with the Copy Prompt button)</label>
+                  <textarea id="scPromptText" class="input" style="min-height: 120px;" placeholder="Enter the exact prompt text for this slide..."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Compression & Scaling Controls -->
+            <div class="card" style="padding: 1.15rem; background: var(--bg-surface); border-radius: var(--radius-md); box-shadow: none;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem;">
+                <strong style="font-size: 1rem;">Compression &amp; Scaling Studio</strong>
+                <button type="button" id="recompressBtn" class="btn btn-sm hidden">Re-compress Existing Images</button>
+              </div>
+
+              <div class="form-grid">
+                <div class="field-group">
+                  <label class="field-label" for="compFormat">Output Format</label>
+                  <select id="compFormat" class="input">
+                    <option value="image/webp">WebP (Smallest size, high quality)</option>
+                    <option value="image/jpeg">JPEG (Universal compatibility)</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="compMaxWidth">Max Width Cap</label>
+                  <select id="compMaxWidth" class="input">
+                    <option value="0">Original Width (Scale % only)</option>
+                    <option value="1920">1920 px (Full HD)</option>
+                    <option value="1280" selected>1280 px (Web Optimal)</option>
+                    <option value="800">800 px (Compact)</option>
+                    <option value="custom">Custom Width (px)</option>
+                  </select>
+                </div>
+
+                <div class="field-group hidden" id="customWidthWrap">
+                  <label class="field-label" for="compCustomWidth">Custom Max Width (px)</label>
+                  <input type="number" id="compCustomWidth" class="input" min="100" max="4096" value="1024">
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="compQuality">
+                    Compression Quality: <span id="compQualityVal" style="color: var(--accent);">80%</span>
+                  </label>
+                  <input type="range" id="compQuality" min="10" max="100" step="2" value="80">
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="compScale">
+                    Image Scaling: <span id="compScaleVal" style="color: var(--sky);">100%</span>
+                  </label>
+                  <input type="range" id="compScale" min="10" max="100" step="5" value="100">
+                </div>
+
+                <div class="field-group full">
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="matchDimensions" checked>
+                    <span>Match Before &amp; After pixel dimensions (recommended for exact slider alignment)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Upload & Compressed Preview Slots -->
+            <div class="split-grid-2">
+              <div class="dropzone" id="beforeDropzone">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <strong>Before Image</strong>
+                  <label class="btn btn-sm" style="cursor: pointer;">
+                    Choose File
+                    <input type="file" id="beforeFileInput" accept="image/*" class="hidden">
+                  </label>
+                </div>
+                <div class="preview-box">
+                  <img id="beforePreviewImg" alt="Compressed Before preview" class="hidden">
+                  <span id="beforePlaceholder" style="color: var(--text-soft); font-size: 0.88rem;">Drop Before image here or click Choose File</span>
+                </div>
+                <div id="beforeStatsText" style="font-size: 0.82rem; color: var(--text-muted);">No image selected</div>
+              </div>
+
+              <div class="dropzone" id="afterDropzone">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <strong>After Image</strong>
+                  <label class="btn btn-sm" style="cursor: pointer;">
+                    Choose File
+                    <input type="file" id="afterFileInput" accept="image/*" class="hidden">
+                  </label>
+                </div>
+                <div class="preview-box">
+                  <img id="afterPreviewImg" alt="Compressed After preview" class="hidden">
+                  <span id="afterPlaceholder" style="color: var(--text-soft); font-size: 0.88rem;">Drop After image here or click Choose File</span>
+                </div>
+                <div id="afterStatsText" style="font-size: 0.82rem; color: var(--text-muted);">No image selected</div>
+              </div>
+            </div>
+
+            <!-- Live Admin Slider Preview -->
+            <div id="adminLivePreviewCard" class="hidden" style="border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem; background: #0d1119;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem;">
+                <strong style="font-size: 0.92rem;">Compressed Before &amp; After Preview</strong>
+                <span id="adminPreviewSplitLabel" style="font-size: 0.8rem; color: var(--text-muted);">Split 50%</span>
+              </div>
+              <div class="compare-stage" id="adminCompareStage" style="--split: 50%; max-height: 360px;">
+                <img id="adminPreviewAfter" class="compare-img" alt="Preview After">
+                <div class="compare-before-wrap">
+                  <img id="adminPreviewBefore" class="compare-img" alt="Preview Before">
+                </div>
+                <span class="corner-badge before">Before</span>
+                <span class="corner-badge after">After</span>
+                <div class="compare-divider" id="adminPreviewDivider"><div class="compare-handle">&#8596;</div></div>
+              </div>
+              <div class="split-bar-row" style="margin-top: 0.65rem;">
+                <span>Before</span>
+                <input type="range" id="adminPreviewRange" min="0" max="100" value="50">
+                <span>After</span>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+              <button type="submit" id="saveShowcaseBtn" class="btn btn-primary">Save Slide</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card admin-panel-card">
+          <h2 style="margin: 0 0 1rem; font-size: 1.25rem;">All Slides Overview</h2>
+          <div id="showcaseList" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SITE & ACCOUNT SETTINGS -->
+      <section id="tab-settings" class="tab-panel hidden">
+        <div class="split-grid-2">
+          <div class="card admin-panel-card">
+            <h2 style="margin: 0 0 1rem; font-size: 1.25rem;">Public Site Settings</h2>
+            <form id="siteSettingsForm" class="list-stack">
+              <div class="field-group">
+                <label class="field-label" for="setBrandName">Brand / Site Name</label>
+                <input type="text" id="setBrandName" class="input" required>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="setHeroEyebrow">Hero Badge Text</label>
+                <input type="text" id="setHeroEyebrow" class="input">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="setHeroTitle">Hero Headline</label>
+                <input type="text" id="setHeroTitle" class="input" required>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="setHeroSubtitle">Hero Subtitle</label>
+                <textarea id="setHeroSubtitle" class="input" style="min-height: 90px;"></textarea>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="setShowBadges" checked>
+                <span>Show compression size &amp; scaling stats to visitors</span>
+              </label>
+              <button type="submit" class="btn btn-primary">Save Site Settings</button>
+            </form>
+          </div>
+
+          <div class="card admin-panel-card">
+            <h2 style="margin: 0 0 1rem; font-size: 1.25rem;">Admin Username &amp; Password</h2>
+            <p style="margin: 0 0 1rem; color: var(--text-muted); font-size: 0.9rem;">
+              Update your Admin Panel login credentials securely.
+            </p>
+            <div id="credFeedback" class="alert hidden"></div>
+            <form id="credentialsForm" class="list-stack">
+              <div class="field-group">
+                <label class="field-label" for="credCurrentPwd">Current Password <span class="req-star">*</span></label>
+                <input type="password" id="credCurrentPwd" class="input" autocomplete="current-password" required>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="credNewUser">Username <span class="req-star">*</span></label>
+                <input type="text" id="credNewUser" class="input" autocomplete="username" minlength="3" required>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="credNewPwd">New Password <span class="req-star">*</span></label>
+                <input type="password" id="credNewPwd" class="input" autocomplete="new-password" minlength="4" required>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="credConfirmPwd">Confirm New Password <span class="req-star">*</span></label>
+                <input type="password" id="credConfirmPwd" class="input" autocomplete="new-password" minlength="4" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Update Credentials</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/admin.js"></script>
+</body>
+</html>
